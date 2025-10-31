@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiDS - Jogo de Tecnologias</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff69b4, #ff85d0, #ffb6e8);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: #ff4da6;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo img {
+            height: 80px;
+            width: auto;
+            filter: brightness(0) invert(1);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-setup {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .level-selector {
+            display: flex;
+            gap: 15px;
+        }
+
+        .level-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #f0f0f0;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            background: #e0e0e0;
+        }
+
+        .level-btn.active {
+            background: #ff4da6;
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 77, 166, 0.5);
+        }
+
+        .start-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #ff4da6;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            background: #ff3399;
+        }
+
+        .game-info {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .score-display {
+            font-size: 1rem;
+            font-weight: bold;
+            background: #ff4da6;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .restart-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ff4da6;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background: #ff3399;
+        }
+
+        .game-area {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .technologies-container {
+            display: grid;
+            grid-template-columns: repeat(4, 120px);
+            justify-content: start;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            min-height: 300px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .technology {
+            width: 120px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff80bf, #ff3399);
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .technology:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #ff3399, #ff80bf);
+        }
+
+        .technology.dragging {
+            opacity: 0.7;
+            transform: scale(1.05);
+        }
+
+        .categories-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .category {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 150px;
+            transition: all 0.3s;
+            border: 2px dashed #ddd;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .category h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        .category.correct {
+            background: rgba(0, 200, 83, 0.1);
+            border-color: #00c853;
+            border-style: solid;
+        }
+
+        .category.incorrect {
+            background: rgba(255, 23, 68, 0.1);
+            border-color: #ff1744;
+            border-style: solid;
+        }
+
+        .category.over {
+            background: rgba(255, 128, 191, 0.1);
+            border-color: #ff80bf;
+        }
+
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            text-align: center;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .level-container {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .level-selector {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .level-btn {
+                width: 100%;
+            }
+            
+            .start-btn {
+                width: 100%;
+            }
+            
+            .restart-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <img src="logo.png" alt="Logo BiDS">
+            </div>
+            <p class="subtitle">Jogo de Conhecimento de Tecnologias da Informação</p>
+        </header>
+
+        <div class="game-setup">
+            <h2>Selecione o Nível de Dificuldade</h2>
+            <div class="level-container">
+                <div class="level-selector">
+                    <button class="level-btn active" data-level="easy">Fácil</button>
+                    <button class="level-btn" data-level="medium">Médio</button>
+                    <button class="level-btn" data-level="hard">Difícil</button>
+                </div>
+                <button class="start-btn" id="start-btn">Iniciar Jogo</button>
+            </div>
+        </div>
+
+        <div class="game-info" id="game-info">
+            <div class="score-display">
+                Pontuação: <span id="score">100</span>
+            </div>
+            <div class="game-controls">
+                <button class="restart-btn" id="restart-btn">Reiniciar Jogo</button>
+            </div>
+        </div>
+
+        <div class="game-area" id="game-area">
+            <div class="technologies-container" id="technologies">
+                <!-- Tecnologias serão inseridas aqui via JavaScript -->
+            </div>
+
+            <div class="categories-container">
+                <div class="category" id="linguagens" data-category="linguagens">
+                    <h3>Linguagens de Programação</h3>
+                </div>
+                <div class="category" id="frameworks" data-category="frameworks">
+                    <h3>Frameworks / Bibliotecas</h3>
+                </div>
+                <div class="category" id="bd-relacional" data-category="bd-relacional">
+                    <h3>Banco de Dados Relacional</h3>
+                </div>
+                <div class="category" id="bd-nao-relacional" data-category="bd-nao-relacional">
+                    <h3>Banco de Dados Não Relacional</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <p>Arraste cada tecnologia para a categoria correta. Você começa com 100 pontos e perde 5 pontos a cada erro.</p>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Bianca Paiva Nogueira | CURSO TÉCNICO DE DESENVOLVIMENTO DE SISTEMAS</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Dados das tecnologias por categoria
+        const technologiesData = {
+            linguagens: [
+                "JavaScript", "Python", "Java", "C#", "PHP", "Ruby", "Go", "Swift", 
+                "Kotlin", "Rust", "TypeScript", "C++", "Scala", "Perl", "R", "Dart",
+                "Haskell", "Elixir", "Clojure", "F#", "Objective-C", "Lua", "Julia"
+            ],
+            frameworks: [
+                "React", "Angular", "Vue.js", "Django", "Flask", "Spring", "Laravel", 
+                "Express.js", "Ruby on Rails", "ASP.NET", "Flutter", "React Native",
+                "Next.js", "Nuxt.js", "Svelte", "Ember.js", "Meteor", "CakePHP", "Symfony"
+            ],
+            "bd-relacional": [
+                "MySQL", "PostgreSQL", "Oracle", "SQL Server", "SQLite", "MariaDB",
+                "DB2", "Firebird", "Amazon RDS", "CockroachDB", "H2", "HSQLDB"
+            ],
+            "bd-nao-relacional": [
+                "MongoDB", "Redis", "Cassandra", "Couchbase", "Neo4j", "Firebase",
+                "DynamoDB", "Elasticsearch", "RavenDB", "Cosmos DB", "ArangoDB", "CouchDB"
+            ]
+        };
+
+        // Configuração dos níveis
+        const levels = {
+            easy: {
+                technologiesPerCategory: 3,
+                shuffle: false
+            },
+            medium: {
+                technologiesPerCategory: 5,
+                shuffle: true
+            },
+            hard: {
+                technologiesPerCategory: 6,
+                shuffle: true
+            }
+        };
+
+        // Estado do jogo
+        let gameState = {
+            score: 100,
+            currentLevel: 'easy',
+            technologies: [],
+            draggedElement: null,
+            gameStarted: false
+        };
+
+        // Elementos DOM
+        const technologiesContainer = document.getElementById('technologies');
+        const scoreElement = document.getElementById('score');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        const startButton = document.getElementById('start-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const gameArea = document.getElementById('game-area');
+        const gameInfo = document.getElementById('game-info');
+        const categories = document.querySelectorAll('.category');
+
+        // Sons 
+        const correctSound = new Audio("https://www.myinstants.com/media/sounds/correct-answer.mp3");
+        const wrongSound = new Audio("https://www.myinstants.com/media/sounds/wrong-answer.mp3");
+
+
+        // Inicialização do jogo
+        function initGame() {
+            setupEventListeners();
+            updateScoreDisplay();
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botões de nível
+            levelButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const level = button.dataset.level;
+                    setLevel(level);
+                });
+            });
+
+            // Botão iniciar jogo
+            startButton.addEventListener('click', startGame);
+
+            // Botão reiniciar jogo
+            restartButton.addEventListener('click', restartGame);
+
+            // Eventos de drag and drop
+            document.addEventListener('dragstart', handleDragStart);
+            document.addEventListener('dragend', handleDragEnd);
+            
+            categories.forEach(category => {
+                category.addEventListener('dragover', handleDragOver);
+                category.addEventListener('dragenter', handleDragEnter);
+                category.addEventListener('dragleave', handleDragLeave);
+                category.addEventListener('drop', handleDrop);
+            });
+        }
+
+        // Definir nível do jogo
+        function setLevel(level) {
+            gameState.currentLevel = level;
+            
+            // Atualizar botões ativos
+            levelButtons.forEach(button => {
+                if (button.dataset.level === level) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+        }
+
+        // Iniciar o jogo
+        function startGame() {
+            gameState.gameStarted = true;
+            gameArea.style.display = 'grid';
+            gameInfo.style.display = 'flex';
+            document.querySelector('.game-setup').style.display = 'none';
+            loadLevel(gameState.currentLevel);
+        }
+
+        // Reiniciar o jogo
+        function restartGame() {
+            if (gameState.gameStarted) {
+                loadLevel(gameState.currentLevel);
+            }
+        }
+
+        // Carregar nível
+        function loadLevel(level) {
+            const config = levels[level];
+            gameState.technologies = [];
+            
+            // Limpar containers
+            technologiesContainer.innerHTML = '';
+            categories.forEach(category => {
+                category.innerHTML = `<h3>${category.querySelector('h3').textContent}</h3>`;
+                category.classList.remove('correct', 'incorrect');
+            });
+            
+            // Resetar pontuação
+            gameState.score = 100;
+            updateScoreDisplay();
+            
+            // Selecionar tecnologias para o nível
+            Object.keys(technologiesData).forEach(category => {
+                const techs = [...technologiesData[category]];
+                
+                if (config.shuffle) {
+                    shuffleArray(techs);
+                }
+                
+                const selectedTechs = techs.slice(0, config.technologiesPerCategory);
+                
+                selectedTechs.forEach(tech => {
+                    gameState.technologies.push({
+                        name: tech,
+                        category: category
+                    });
+                });
+            });
+            
+            // Embaralhar tecnologias se necessário
+            if (config.shuffle) {
+                shuffleArray(gameState.technologies);
+            }
+            
+            // Renderizar tecnologias
+            gameState.technologies.forEach(tech => {
+                const techElement = document.createElement('div');
+                techElement.className = 'technology';
+                techElement.textContent = tech.name;
+                techElement.draggable = true;
+                techElement.dataset.technology = tech.name;
+                techElement.dataset.category = tech.category;
+                
+                technologiesContainer.appendChild(techElement);
+            });
+        }
+
+        // Atualizar exibição da pontuação
+        function updateScoreDisplay() {
+            scoreElement.textContent = gameState.score;
+        }
+
+        // Manipuladores de eventos de drag and drop
+        function handleDragStart(e) {
+            if (!e.target.classList.contains('technology')) return;
+            
+            gameState.draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', e.target.dataset.technology);
+        }
+
+        function handleDragEnd(e) {
+            if (!e.target.classList.contains('technology')) return;
+            
+            e.target.classList.remove('dragging');
+            gameState.draggedElement = null;
+            
+            // Remover classes de sobreposição
+            categories.forEach(category => {
+                category.classList.remove('over');
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('category')) {
+                e.target.classList.add('over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            if (e.target.classList.contains('category')) {
+                e.target.classList.remove('over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            if (!gameState.draggedElement) return;
+            
+            const category = e.target.closest('.category');
+            if (!category) return;
+            
+            category.classList.remove('over');
+            
+            const technology = gameState.draggedElement.dataset.technology;
+            const correctCategory = gameState.draggedElement.dataset.category;
+            const targetCategory = category.dataset.category;
+            
+            // Verificar se a tecnologia foi colocada na categoria correta
+            if (correctCategory === targetCategory) {
+                // Acerto
+                category.classList.add('correct');
+                correctSound.play();
+                
+                // Adicionar tecnologia à categoria
+                const techElement = document.createElement('div');
+                techElement.className = 'technology';
+                techElement.textContent = technology;
+                techElement.style.cursor = 'default';
+                techElement.draggable = false;
+                category.appendChild(techElement);
+                
+                // Remover tecnologia da área de origem
+                gameState.draggedElement.remove();
+                
+                // Verificar se o jogo terminou
+                checkGameCompletion();
+            } else {
+                // Erro
+                category.classList.add('incorrect');
+                wrongSound.play();
+                
+                // Penalizar jogador
+                gameState.score -= 5;
+                updateScoreDisplay();
+                
+                // Remover classe de erro após um tempo
+                setTimeout(() => {
+                    category.classList.remove('incorrect');
+                }, 1000);
+            }
+        }
+
+        // Verificar se o jogo foi completado
+        function checkGameCompletion() {
+            const remainingTechs = document.querySelectorAll('.technology[draggable="true"]');
+            
+            if (remainingTechs.length === 0) {
+                // Jogo completo
+                setTimeout(() => {
+                    Swal.fire({
+                        title: 'Parabéns!',
+                        text: `Você completou o desafio com ${gameState.score} pontos!`,
+                        icon: 'success',
+                        confirmButtonText: 'Jogar Novamente',
+                        background: '#ff0066',
+                        color: 'white'
+                    }).then(() => {
+                        // Voltar para a tela de seleção de nível
+                        gameArea.style.display = 'none';
+                        gameInfo.style.display = 'none';
+                        document.querySelector('.game-setup').style.display = 'flex';
+                        gameState.gameStarted = false;
+                    });
+                }, 500);
+            }
+        }
+
+        // Função para embaralhar array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Iniciar o jogo quando a página carregar
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
